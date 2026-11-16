@@ -1,16 +1,17 @@
 ---
 lifemap:
     vars:
-        backend_hostname: lifemap-back.example.com
-        backend_ip: CHANGE_ME
         ansible_python_interpreter: "/usr/bin/python3"
     hosts:
         lifemap-back:
-            ansible_host: "{{ backend_ip }}"
+            backend_hostname: lifemap-back.example.com
+            backend_ip: CHANGE_ME
             ansible_user: CHANGE_ME
+            ansible_host: "{{ backend_ip }}"
             root_dir: "/home/{{ ansible_user }}"
             postgresql_db: "tree"
             postgresql_user: "lm"
             postgresql_password: "CHANGE_ME"
             solr_password: "CHANGE_ME"
             discord_webhook_url: "CHANGE_ME"
+            add_lyon1_redirections: false
