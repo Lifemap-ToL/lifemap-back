@@ -55,6 +55,13 @@
             path: "{{ root_dir }}/docker/docker-compose.yml"
         register: docker_compose
 
+      - name: Build containers
+        become: true
+        ansible.builtin.command:
+            chdir: "{{ docker_dir }}"
+            cmd: docker compose -f docker-compose.yml build --pull
+        changed_when: true
+
       - name: Stop containers if needed
         become: true
         ansible.builtin.command:
@@ -94,12 +101,11 @@
             mode: preserve
             force: true
 
-      - name: Build and launch containers
+      - name: Start containers
         become: true
         ansible.builtin.command:
-            chdir: "{{ root_dir }}/docker"
-            cmd:
-                docker compose -f docker-compose.yml up -d --build --pull always
+            chdir: "{{ docker_dir }}"
+            cmd: docker compose -f docker-compose.yml up -d --pull always
         changed_when: true
 
       - name: Copy solr security.json
