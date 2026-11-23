@@ -10,57 +10,27 @@ def client() -> TestClient:
 
 
 class TestSuggest:
-    url_en = "/v1/suggest/lifemap/en/"
-    url_fr = "/v1/suggest/lifemap/fr/"
-    url_de = "/v1/suggest/lifemap/de/"
-    url_es = "/v1/suggest/lifemap/es/"
-    url_el = "/v1/suggest/lifemap/el/"
-    url_bad_lang = "/v1/suggest/lifemap/invalid_lang/"
+    url_en = "/v1/suggest/ncbi/en/"
+    url_bad_lang = "/v1/suggest/ncbi/invalid_lang/"
     url_bad_tree = "/v1/suggest/invalid_tree/en/"
 
-    def test_suggest_en(self, client: TestClient):
+    @pytest.mark.parametrize(
+        "lang, search, n",
+        [
+            ("en", "small cats", 6),
+            ("fr", "chat", 10),
+            ("de", "katze", 10),
+            ("es", "gatos", 6),
+            ("el", "Γάτα", 9),
+        ],
+    )
+    def test_suggest_lang(self, client: TestClient, lang: str, search: str, n: int):
         with client:
-            params = {"search": "small cats"}
-            response = client.get(self.url_en, params=params)
+            params = {"search": search}
+            response = client.get(f"/v1/suggest/ncbi/{lang}/", params=params)
             assert response.status_code == 200
             res = response.json()
-            assert len(res) == 6
-            assert res[0]["taxid"] == "9682"
-
-    def test_suggest_fr(self, client: TestClient):
-        with client:
-            params = {"search": "chat"}
-            response = client.get(self.url_fr, params=params)
-            assert response.status_code == 200
-            res = response.json()
-            assert len(res) == 10
-            assert res[0]["taxid"] == "9682"
-
-    def test_suggest_de(self, client: TestClient):
-        with client:
-            params = {"search": "katze"}
-            response = client.get(self.url_de, params=params)
-            assert response.status_code == 200
-            res = response.json()
-            assert len(res) == 10
-            assert res[0]["taxid"] == "9682"
-
-    def test_suggest_es(self, client: TestClient):
-        with client:
-            params = {"search": "gatos"}
-            response = client.get(self.url_es, params=params)
-            assert response.status_code == 200
-            res = response.json()
-            assert len(res) == 6
-            assert res[0]["taxid"] == "9682"
-
-    def test_suggest_el(self, client: TestClient):
-        with client:
-            params = {"search": "Γάτα"}
-            response = client.get(self.url_el, params=params)
-            assert response.status_code == 200
-            res = response.json()
-            assert len(res) == 9
+            assert len(res) == n
             assert res[0]["taxid"] == "9682"
 
     def test_suggest_n(self, client: TestClient):
