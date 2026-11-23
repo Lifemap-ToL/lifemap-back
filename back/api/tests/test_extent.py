@@ -10,7 +10,7 @@ def client() -> TestClient:
 
 
 def equal_sorted(target: list[dict], obtained: list[dict]) -> bool:
-    key = lambda x: x["taxid"]
+    key = lambda x: x["id"]
     return sorted(target, key=key) == sorted(obtained, key=key)
 
 
@@ -27,10 +27,10 @@ class TestExtent:
             assert equal_sorted(
                 res["items"],
                 [
-                    {"taxid": 2, "sci_name": "Bacteria", "zoom": 6, "lat": -11.0, "lon": 0.0},
-                    {"taxid": 2157, "sci_name": "Archaea", "zoom": 6, "lat": -0.3397459999999999, "lon": 6.0},
+                    {"id": 2, "sci_name": "Bacteria", "zoom": 6, "lat": -11.0, "lon": 0.0},
+                    {"id": 2157, "sci_name": "Archaea", "zoom": 6, "lat": -0.3397459999999999, "lon": 6.0},
                     {
-                        "taxid": 2759,
+                        "id": 2759,
                         "sci_name": "Eukaryota",
                         "zoom": 6,
                         "lat": -0.3397459999999999,
@@ -65,7 +65,7 @@ class TestExtent:
                 "x_max": 50,
                 "y_min": -15,
                 "y_max": 15,
-                "field": ["taxid", "zoom"],
+                "field": ["id", "zoom"],
             }
             response = client.get(self.url, params=params)
             assert response.status_code == 200
@@ -75,15 +75,15 @@ class TestExtent:
                 res["items"],
                 [
                     {
-                        "taxid": 2,
+                        "id": 2,
                         "zoom": 6,
                     },
                     {
-                        "taxid": 2157,
+                        "id": 2157,
                         "zoom": 6,
                     },
                     {
-                        "taxid": 2759,
+                        "id": 2759,
                         "zoom": 6,
                     },
                 ],
@@ -98,7 +98,7 @@ class TestExtent:
                 "x_max": 50,
                 "y_min": -15,
                 "y_max": 15,
-                "field": ["taxid", "common_name"],
+                "field": ["id", "common_name"],
                 "lang": "fr",
             }
             response = client.get(self.url, params=params)
@@ -109,15 +109,15 @@ class TestExtent:
                 res["items"],
                 [
                     {
-                        "taxid": 2,
+                        "id": 2,
                         "common_name": "Bactéries",
                     },
                     {
-                        "taxid": 2157,
+                        "id": 2157,
                         "common_name": "Archées, Bactéries",
                     },
                     {
-                        "taxid": 2759,
+                        "id": 2759,
                     },
                 ],
             )

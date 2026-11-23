@@ -41,7 +41,7 @@ class TaxidsList(ListPage[dict[str, Any]]):
         json_schema_extra={
             "examples": [
                 {
-                    "items": [{"taxid": "2", "sci_name": "Bacteria"}, {"taxid": "9682", "sci_name": "Felis"}],
+                    "items": [{"id": "2", "sci_name": "Bacteria"}, {"id": "9682", "sci_name": "Felis"}],
                     "next_cursor": "string",
                     "total": 2,
                 }
@@ -50,15 +50,15 @@ class TaxidsList(ListPage[dict[str, Any]]):
     )
 
 
-async def get_taxids_page(
+async def get_ids_page(
     solr_client: SolrClient,
     pg: Pagination,
-    taxid: list[TaxidType],
+    id: list[TaxidType],
     field: list[str],
 ) -> ListPage[dict]:
     params = {
         "q": "*:*",
-        "fq": f"taxid:({' '.join(str(id) for id in taxid)})",
+        "fq": f"taxid:({' '.join(str(i) for i in id)})",
         "fl": ",".join(field),
     }
 
@@ -75,54 +75,54 @@ async def get_taxids_page(
 
 
 @router.get(
-    "/{tree}/taxids/",
+    "/{tree}/ids/",
     response_model=TaxidsList,
     dependencies=[Depends(cache_for(3600))],
-    summary="Taxonomic data for a set of taxids (GET)",
+    summary="Taxonomic data for a set of ids (GET)",
 )
-async def taxids_get(
+async def ids_get(
     solr_client: SolrClient,
     pg: Pagination,
     tree: Annotated[TreeName, Path(description="Tree id")],
-    taxid: Annotated[list[TaxidType], Query(description="Taxid values")],
-    field: Annotated[list[str], Depends(fields_param([TaxoFieldType.taxid, TaxoFieldType.sci_name]))],
+    id: Annotated[list[TaxidType], Query(description="Id values")],
+    field: Annotated[list[str], Depends(fields_param([TaxoFieldType.id, TaxoFieldType.sci_name]))],
 ) -> ListPage[dict]:
     """
-    Returns a set of taxonomic field values for a set of taxids.
+    Returns a set of taxonomic field values for a set of taxa ids.
 
-    As it uses GET method, the number of taxids is limited by the maximum size of a URL.
+    As it uses GET method, the number of ids is limited by the maximum size of a URL.
     Use the POST route instead if you have a great number of taxids to query.
     """
-    return await get_taxids_page(solr_client, pg, taxid, field)
+    return await get_ids_page(solr_client, pg, id, field)
 
 
 @router.post(
-    "/{tree}/taxids/",
+    "/{tree}/ids/",
     response_model=TaxidsList,
-    summary="Taxonomic data for a set of taxids (POST)",
+    summary="Taxonomic data for a set of ids (POST)",
 )
-async def taxids_post(
+async def ids_post(
     solr_client: SolrClient,
     pg: Pagination,
     tree: Annotated[TreeName, Path(description="Tree id")],
-    taxid: Annotated[list[TaxidType], Body(description="Taxid values")],
+    id: Annotated[list[TaxidType], Body(description="Id values")],
     field: Annotated[
-        list[str], Depends(fields_param([TaxoFieldType.taxid, TaxoFieldType.sci_name], source="body"))
+        list[str], Depends(fields_param([TaxoFieldType.id, TaxoFieldType.sci_name], source="body"))
     ],
 ) -> ListPage[dict]:
     """
-    Returns a set of taxonomic field values for a set of taxids.
+    Returns a set of taxonomic field values for a set of taxa ids.
 
-    Suitable for a large number of taxids.
+    Suitable for a large number of ids.
     """
-    return await get_taxids_page(solr_client, pg, taxid, field)
+    return await get_ids_page(solr_client, pg, id, field)
 
 
 @router.get(
     "/{tree}/extent/",
     response_model=ListPage[dict],
     dependencies=[Depends(cache_for(3600))],
-    summary="Get taxids in a given spatial extent",
+    summary="Get taxa in a given spatial extent",
 )
 async def extent(
     solr_client: SolrClient,
@@ -139,7 +139,7 @@ async def extent(
         Depends(
             fields_param(
                 [
-                    TaxoFieldType.taxid,
+                    TaxoFieldType.id,
                     TaxoFieldType.sci_name,
                     TaxoFieldType.zoom,
                     TaxoFieldType.lat,

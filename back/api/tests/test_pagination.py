@@ -17,7 +17,7 @@ from api.lib.pagination import (
     solr_list_page,
 )
 
-PARAMS = {"q": "*:*", "fl": "taxid,sci_name", "sort": "id asc"}
+PARAMS = {"q": "*:*", "fl": "id:taxid,sci_name", "sort": "id asc"}
 
 
 @pytest.fixture
@@ -32,13 +32,13 @@ async def api(indexed_solr):
                 PATH,
                 PARAMS,
                 pg,
-                transform=lambda d: {"taxid": d["taxid"][0], "sci_name": d["sci_name"][0]},
+                transform=lambda d: {"id": d["id"][0], "sci_name": d["sci_name"][0]},
             )
 
         @app.get("/names", response_model=DictPage[str, str])
         async def names(pg: Pagination, solr: SolrClient) -> DictPage[str, str]:
             return await solr_dict_page(
-                solr, PATH, PARAMS, pg, transform=lambda d: (d["taxid"][0], d["sci_name"][0])
+                solr, PATH, PARAMS, pg, transform=lambda d: (d["id"][0], d["sci_name"][0])
             )
 
         app.dependency_overrides[get_solr_client] = lambda: solr
@@ -109,11 +109,10 @@ class TestPagination:
 
     async def test_full_iteration_over_http(self, api):
         pages = await iterate(api, "/documents", page_size=1000)
-        ids = [d["taxid"] for p in pages for d in p["items"]]
+        ids = [d["id"] for p in pages for d in p["items"]]
 
         assert len(ids) == N_DOCS and len(set(ids)) == N_DOCS
-        # Items are transformed to taxid/sci_name only.
-        assert set(pages[0]["items"][0]) == {"taxid", "sci_name"}
+        assert set(pages[0]["items"][0]) == {"id", "sci_name"}
 
     async def test_limit_over_http(self, api):
         pages = await iterate(api, "/documents", page_size=400, limit=1500)

@@ -8,7 +8,7 @@ from api.lib.types import LangType
 
 
 class TaxoFieldType(StrEnum):
-    taxid = "taxid"
+    id = "id"
     sci_name = "sci_name"
     authority = "auhority"
     synonyms = "synonyms"
@@ -40,8 +40,10 @@ def fields_param(
     ) -> list[str]:
 
         str_fields = [f.value if f not in TRANSLATED_FIELDS else f"{f}:{f}_{lang}" for f in field]
+        if "taxid" in str_fields:
+            str_fields[str_fields.index("taxid")] = "id:taxid"
         if "taxid" not in str_fields:
-            str_fields = ["taxid"] + str_fields
+            str_fields = ["id:taxid"] + str_fields
         return str_fields
 
     return dependency

@@ -35,7 +35,7 @@ async def suggest(
 ) -> list[dict[str, str]]:
     """
     Returns taxa suggestions from a string. Taxa are searched for in different data fields:
-    scientific name, common name, taxid, etc.
+    scientific name, common name, id, etc.
     """
 
     params = {
@@ -63,7 +63,7 @@ async def suggest(
             "sci_name": s[0],
             "common_name": s[1],
             "rank": s[2],
-            "taxid": s[3],
+            "id": s[3],
         }
         for s in suggestions
     ]
