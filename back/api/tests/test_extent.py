@@ -15,7 +15,7 @@ def equal_sorted(target: list[dict], obtained: list[dict]) -> bool:
 
 
 class TestExtent:
-    url = "/v1/taxa/lifemap/extent/"
+    url = "/v1/taxa/ncbi/extent/"
 
     def test_extent_base(self, client: TestClient):
         with client:

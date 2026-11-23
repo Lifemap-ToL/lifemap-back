@@ -10,7 +10,7 @@ def client() -> TestClient:
 
 
 class TestTiles:
-    url = "/v1/tiles/lifemap/composite"
+    url = "/v1/tiles/ncbi/composite"
 
     def test_tiles(self, client: TestClient):
         with client:

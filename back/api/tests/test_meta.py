@@ -28,7 +28,7 @@ def metadata_file(tmp_path) -> Path:
 
 
 class TestMetaUpdate:
-    url = "/v1/meta/lifemap/update/"
+    url = "/v1/meta/ncbi/update/"
 
     def test_update(self, client, metadata_file):
         with client:
@@ -45,7 +45,7 @@ class TestMetaUpdate:
 
 
 class TestMetaSpecies:
-    url = "/v1/meta/lifemap/species/"
+    url = "/v1/meta/ncbi/species/"
 
     def test_update(self, client, metadata_file):
         with client:
@@ -64,7 +64,7 @@ class TestMetaSpecies:
 
 
 class TestMetaHealth:
-    url = "/v1/meta/lifemap/health/"
+    url = "/v1/meta/ncbi/health/"
 
     def test_health(self, client, metadata_file):
         with client:

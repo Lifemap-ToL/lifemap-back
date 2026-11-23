@@ -15,7 +15,7 @@ def equal_sorted(target: list[dict], obtained: list[dict]) -> bool:
 
 
 class TestTaxids:
-    url = "/v1/taxa/lifemap/taxids/"
+    url = "/v1/taxa/ncbi/taxids/"
 
     def test_taxids_get(self, client: TestClient):
         with client:
