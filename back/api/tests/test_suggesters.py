@@ -31,7 +31,7 @@ class TestSuggest:
             assert response.status_code == 200
             res = response.json()
             assert len(res) == n
-            assert res[0]["taxid"] == "9682"
+            assert res[0]["id"] == "9682"
 
     def test_suggest_n(self, client: TestClient):
         with client:
@@ -53,7 +53,7 @@ class TestSuggest:
                     "sci_name": "<b>Streptophytina</b>",
                     "common_name": "",
                     "rank": "subphylum",
-                    "taxid": "131221",
+                    "id": "131221",
                 }
             ]
 
@@ -63,7 +63,7 @@ class TestSuggest:
             res = response.json()
             assert len(res) == 1
             assert res == [
-                {"sci_name": "Streptophytina", "common_name": "", "rank": "subphylum", "taxid": "131221"}
+                {"sci_name": "Streptophytina", "common_name": "", "rank": "subphylum", "id": "131221"}
             ]
 
     def test_suggest_robustness(self, client: TestClient):
