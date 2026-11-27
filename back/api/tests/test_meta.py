@@ -27,36 +27,34 @@ def metadata_file(tmp_path) -> Path:
     return f
 
 
-class TestMetaUpdate:
-    url = "/v1/meta/ncbi/update/"
+class TestMetaVersion:
+    url = "/v1/meta/ncbi/version/"
 
-    def test_update(self, client, metadata_file):
+    def test_version(self, client, metadata_file):
         with client:
             app.dependency_overrides[get_metadata_path] = lambda: metadata_file
             response = client.get(self.url)
             assert response.status_code == 200
-            assert response.json() == {"update": "2026-11-16"}
+            assert response.json() == {"date": "2026-11-16", "version": ""}
 
-    def test_update_invalid(self, client):
+    def test_version_invalid(self, client):
         with client:
             app.dependency_overrides[get_metadata_path] = lambda: Path("invalid.json")
             response = client.get(self.url)
             assert response.status_code == 502
 
 
-class TestMetaSpecies:
-    url = "/v1/meta/ncbi/species/"
+class TestMetaStats:
+    url = "/v1/meta/ncbi/stats/"
 
-    def test_update(self, client, metadata_file):
+    def test_stats(self, client, metadata_file):
         with client:
             app.dependency_overrides[get_metadata_path] = lambda: metadata_file
             response = client.get(self.url)
             assert response.status_code == 200
-            assert response.json() == {
-                "species": {"archaea": 13843, "eukaryotes": 1862370, "bacteria": 602987, "total": 2479200}
-            }
+            assert response.json() == {"taxa": 2479200}
 
-    def test_update_invalid(self, client):
+    def test_stats_invalid(self, client):
         with client:
             app.dependency_overrides[get_metadata_path] = lambda: Path("invalid.json")
             response = client.get(self.url)
