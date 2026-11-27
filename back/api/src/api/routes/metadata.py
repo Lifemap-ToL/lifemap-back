@@ -32,48 +32,47 @@ def read_metadata(path: pathlib.Path) -> dict:
     return metadata
 
 
-class UpdateMap(BaseModel):
-    update: str
-    model_config = ConfigDict(json_schema_extra={"examples": [{"update": "2026-11-16"}]})
+class VersionMap(BaseModel):
+    date: str
+    version: str
+    model_config = ConfigDict(json_schema_extra={"examples": [{"date": "2026-11-16", "version": "COL26.11"}]})
 
 
-@router.get("/{tree}/update/", dependencies=[Depends(cache_for(3600))], summary="Date of last tree update")
+@router.get(
+    "/{tree}/version/",
+    dependencies=[Depends(cache_for(3600))],
+    summary="Date and version of last tree update",
+)
 async def tree_update(
     tree: Annotated[TreeName, Path(description="Tree id")],
     metadata_path: Annotated[pathlib.Path, Depends(get_metadata_path)],
-) -> UpdateMap:
+) -> VersionMap:
     """
     Returns the date of the last update of a tree.
     """
     metadata = read_metadata(metadata_path)
     if "update" not in metadata:
         raise HTTPException(502, "Malformed metadata")
-    return UpdateMap(update=metadata["update"])
+    return VersionMap(version="", date=metadata["update"])
 
 
-class SpeciesMap(BaseModel):
-    species: dict[str, int]
-    model_config = ConfigDict(
-        json_schema_extra={
-            "examples": [
-                {"species": {"archaea": 13843, "eukaryotes": 1862370, "bacteria": 602987, "total": 2479200}}
-            ]
-        }
-    )
+class StatsMap(BaseModel):
+    taxa: int
+    model_config = ConfigDict(json_schema_extra={"examples": [{"taxa": 2479200}]})
 
 
-@router.get("/{tree}/species/", dependencies=[Depends(cache_for(3600))], summary="Species count of a tree")
+@router.get("/{tree}/stats/", dependencies=[Depends(cache_for(3600))], summary="Statistics of a tree")
 async def tree_species(
     tree: Annotated[TreeName, Path(description="Tree id")],
     metadata_path: Annotated[pathlib.Path, Depends(get_metadata_path)],
-) -> SpeciesMap:
+) -> StatsMap:
     """
     Returns the number of species (taxa) in a tree.
     """
     metadata = read_metadata(metadata_path)
     if "species" not in metadata:
         raise HTTPException(502, "Malformed metadata")
-    return SpeciesMap(species=metadata["species"])
+    return StatsMap(taxa=metadata["species"]["total"])
 
 
 class HealthMap(BaseModel):
