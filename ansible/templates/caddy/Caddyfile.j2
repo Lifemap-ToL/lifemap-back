@@ -47,7 +47,6 @@
         zone tiles {
             match {
                 path /api/v1/tiles/* /vector_tiles/*
-                not path /api/v1/tiles/*
             }
             key    {client_ip}
             events 200
@@ -56,6 +55,7 @@
         zone api {
             match {
                 path /api/* /solr/*
+                not path /api/v1/tiles/*
             }
             key    {client_ip}
             events 20
