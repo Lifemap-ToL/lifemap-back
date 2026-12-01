@@ -12,7 +12,7 @@ class TaxoFieldType(StrEnum):
     sci_name = "sci_name"
     authority = "auhority"
     synonyms = "synonyms"
-    nbdesc = "nbdesc"
+    n_desc = "n_desc"
     zoom = "zoom"
     coordinates = "coordinates"
     lat = "lat"
@@ -40,8 +40,12 @@ def fields_param(
     ) -> list[str]:
 
         str_fields = [f.value if f not in TRANSLATED_FIELDS else f"{f}:{f}_{lang}" for f in field]
+
+        # API fields / Solr fields translations
         if "taxid" in str_fields:
             str_fields[str_fields.index("taxid")] = "id:taxid"
+        if "n_desc" in str_fields:
+            str_fields[str_fields.index("n_desc")] = "n_desc:nbdesc"
         if "taxid" not in str_fields:
             str_fields = ["id:taxid"] + str_fields
         return str_fields
