@@ -64,6 +64,7 @@ async def suggest(
             "common_name": s[1],
             "rank": s[2],
             "id": s[3],
+            "synonyms": s[4],
         }
         for s in suggestions
     ]

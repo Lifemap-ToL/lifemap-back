@@ -54,6 +54,7 @@ class TestSuggest:
                     "common_name": "",
                     "rank": "subphylum",
                     "id": "131221",
+                    "synonyms": "Charophyta/Embryophyta group",
                 }
             ]
 
@@ -63,7 +64,13 @@ class TestSuggest:
             res = response.json()
             assert len(res) == 1
             assert res == [
-                {"sci_name": "Streptophytina", "common_name": "", "rank": "subphylum", "id": "131221"}
+                {
+                    "sci_name": "Streptophytina",
+                    "common_name": "",
+                    "rank": "subphylum",
+                    "id": "131221",
+                    "synonyms": "Charophyta/Embryophyta group",
+                }
             ]
 
     def test_suggest_robustness(self, client: TestClient):
