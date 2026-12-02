@@ -10,7 +10,7 @@ from api.lib.types import LangType
 class TaxoFieldType(StrEnum):
     id = "id"
     sci_name = "sci_name"
-    authority = "auhority"
+    authority = "authority"
     synonyms = "synonyms"
     n_desc = "n_desc"
     zoom = "zoom"
