@@ -115,7 +115,12 @@ async def solr_fetch(
     if transform:
         docs = [d for d in map(transform, docs) if d is not None]
 
-    done = n_docs == 0 or next_mark == mark or (remaining is not None and remaining <= 0)
+    done = (
+        n_docs == 0
+        or n_docs == res["response"]["numFound"]
+        or next_mark == mark
+        or (remaining is not None and remaining <= 0)
+    )
     return RawPage(
         docs=docs,
         next_cursor=None if done else encode_cursor(next_mark, remaining),
