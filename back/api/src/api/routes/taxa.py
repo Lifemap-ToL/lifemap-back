@@ -9,31 +9,15 @@ from pydantic import ConfigDict
 
 from api.config import Settings
 from api.lib.cache import cache_for
-from api.lib.fields import TaxoFieldType, fields_param
+from api.lib.fields import ARRAY_FIELDS, DEFAULT_TAXO_FIELDS, TaxoFieldType, taxo_fields_param
 from api.lib.lifespan import SolrClient
 from api.lib.pagination import ListPage, Pagination, solr_list_page
 from api.lib.types import TaxidType, TreeName, ZoomType
+from api.utils import flatten
 
 SETTINGS = Settings()
 
 router = APIRouter(prefix="/v1/taxa", tags=["taxa"])
-
-
-def flatten(x: Any) -> Any:
-    """
-    Utility function to convert any one element list to the element value.
-
-    Parameters
-    ----------
-    x : Any
-        Value to flatten.
-
-    Returns
-    -------
-    Any
-        x[0] if x is a list of length 1, otherwise x
-    """
-    return x[0] if isinstance(x, list) and len(x) == 1 else x
 
 
 class TaxidsList(ListPage[dict[str, Any]]):
@@ -54,7 +38,7 @@ async def get_ids_page(
     solr_client: SolrClient,
     pg: Pagination,
     id: list[TaxidType],
-    field: list[str],
+    field: list[TaxoFieldType],
 ) -> ListPage[dict]:
     params = {
         "q": "*:*",
@@ -63,7 +47,7 @@ async def get_ids_page(
     }
 
     def process_doc(doc: dict) -> dict:
-        return {k: flatten(v) for k, v in doc.items()}
+        return {k: flatten(v) if k not in ARRAY_FIELDS else v for k, v in doc.items()}
 
     return await solr_list_page(
         client=solr_client,
@@ -85,7 +69,7 @@ async def ids_get(
     pg: Pagination,
     tree: Annotated[TreeName, Path(description="Tree id")],
     id: Annotated[list[TaxidType], Query(description="Id values")],
-    field: Annotated[list[str], Depends(fields_param([TaxoFieldType.id, TaxoFieldType.sci_name]))],
+    field: Annotated[list[TaxoFieldType], Depends(taxo_fields_param(DEFAULT_TAXO_FIELDS))],
 ) -> ListPage[dict]:
     """
     Returns a set of taxonomic field values for a set of taxa ids.
@@ -106,9 +90,7 @@ async def ids_post(
     pg: Pagination,
     tree: Annotated[TreeName, Path(description="Tree id")],
     id: Annotated[list[TaxidType], Body(description="Id values")],
-    field: Annotated[
-        list[str], Depends(fields_param([TaxoFieldType.id, TaxoFieldType.sci_name], source="body"))
-    ],
+    field: Annotated[list[TaxoFieldType], Depends(taxo_fields_param(DEFAULT_TAXO_FIELDS, source="body"))],
 ) -> ListPage[dict]:
     """
     Returns a set of taxonomic field values for a set of taxa ids.
@@ -137,7 +119,7 @@ async def extent(
     field: Annotated[
         list[TaxoFieldType],
         Depends(
-            fields_param(
+            taxo_fields_param(
                 [
                     TaxoFieldType.id,
                     TaxoFieldType.sci_name,
