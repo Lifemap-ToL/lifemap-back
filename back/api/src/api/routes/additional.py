@@ -62,7 +62,7 @@ async def get_ids_page(
     "/ncbi/ids/",
     response_model=NcbiAdditionalList,
     dependencies=[Depends(cache_for(3600))],
-    summary="Additional taxonomic data for a set of ids (GET)",
+    summary="Additional taxonomic data for a set of ids in the ncbi tree (GET)",
 )
 async def ids_get(
     solr_client: SolrClient,
@@ -74,7 +74,8 @@ async def ids_get(
     ],
 ) -> ListPage[dict]:
     """
-    Returns a set of additional taxonomic data field values for a set of taxa ids.
+    Returns a set of additional taxonomic data field values for a set of taxa ids
+    in the ncbi tree.
 
     As it uses GET method, the number of ids is limited by the maximum size of a URL.
     Use the POST route instead if you have a great number of taxids to query.
@@ -85,7 +86,7 @@ async def ids_get(
 @router.post(
     "/ncbi/ids/",
     response_model=NcbiAdditionalList,
-    summary="Additional taxonomic data for a set of ids (POST)",
+    summary="Additional taxonomic data for a set of ids in the ncbi tree (POST)",
 )
 async def ids_post(
     solr_client: SolrClient,
@@ -96,7 +97,8 @@ async def ids_post(
     ],
 ) -> ListPage[dict]:
     """
-    Returns a set of additional taxonomic data field values for a set of taxa ids.
+    Returns a set of additional taxonomic data field values for a set of taxa ids
+    in the ncbi tree.
 
     Suitable for a large number of ids.
     """
