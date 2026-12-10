@@ -36,11 +36,11 @@
             rsync_opts:
                 - "--exclude=build"
 
-      - name: Copy backend_hostname_bbox.js to bbox front
+      - name: Copy backend_hostname_test_front.js to test front
         become: true
         ansible.builtin.template:
-            src: templates/backend_hostname_bbox.js.j2
-            dest: "{{ test_front_root_dir }}/bbox/backend_hostname.js"
+            src: templates/backend_hostname_test_front.js.j2
+            dest: "{{ root_dir }}/www/test_front/backend_hostname.js"
             mode: preserve
             force: true
 
