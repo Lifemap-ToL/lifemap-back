@@ -50,7 +50,9 @@
         become: true
         ansible.builtin.copy:
             dest: /etc/apt/apt.conf.d/20auto-upgrades
-            content: "APT::Periodic::Update-Package-Lists \"1\";\nAPT::Periodic::Unattended-Upgrade \"1\";\n"
+            content:
+                "APT::Periodic::Update-Package-Lists
+                \"1\";\nAPT::Periodic::Unattended-Upgrade \"1\";\n"
             force: true
             mode: preserve
 
@@ -140,7 +142,10 @@
             groups: docker
 
       - name: Install lazydocker
-        ansible.builtin.shell: curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash
+        ansible.builtin.shell:
+            curl
+            https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh
+            | bash
         args:
             creates: "/home/{{ ansible_user }}/.local/bin/lazydocker"
 
@@ -170,40 +175,6 @@
             name: nodejs
             update_cache: true
             cache_valid_time: 3600
-
-      ### --- PROMETHEUS INSTALL AND START ---
-
-      - name: Create ~/prometheus directory
-        ansible.builtin.file:
-            path: "{{ prometheus_dir }}"
-            state: directory
-            owner: "{{ ansible_user }}"
-            mode: "0775"
-
-      - name: Check if docker-compose.yml already exists
-        ansible.builtin.stat:
-            path: "{{ prometheus_dir }}/docker-compose.yml"
-        register: docker_compose
-
-      - name: Stop containers if needed
-        become: true
-        ansible.builtin.command:
-            chdir: "{{ prometheus_dir }}"
-            cmd: docker compose -f docker-compose.yml down
-        changed_when: true
-        when: docker_compose.stat.exists
-
-      - name: Rsync docker files
-        ansible.posix.synchronize:
-            src: "../templates/prometheus/"
-            dest: "{{ prometheus_dir }}"
-
-      - name: Start containers if needed
-        become: true
-        ansible.builtin.command:
-            chdir: "{{ prometheus_dir }}"
-            cmd: docker compose -f docker-compose.yml up -d
-        changed_when: true
 
       ### --- SWAP CREATION ---
 
