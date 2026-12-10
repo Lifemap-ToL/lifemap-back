@@ -74,7 +74,7 @@ development frontend, the real one is in the
 To deploy these frontends:
 
 ```sh
-ansible-playbook -i ansible/inventory.yml ansible/install_front.yml
+ansible-playbook -i ansible/inventory.yml ansible/install_test_front.yml
 ```
 
 It will be accessible at the `/bbox/` url.

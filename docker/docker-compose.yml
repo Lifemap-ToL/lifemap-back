@@ -66,4 +66,4 @@ services:
             - ./caddy/data:/data
             - ./caddy/config:/config
             - ../www/static:/static
-            - ../www/front:/front
+            - ../www/test_front:/test_front

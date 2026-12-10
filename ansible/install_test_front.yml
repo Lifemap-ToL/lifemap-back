@@ -21,9 +21,9 @@
             update_cache: true
             state: latest
 
-      - name: Create bbox front directory
+      - name: Create test front directory
         ansible.builtin.file:
-            path: "{{ front_root_dir }}/bbox"
+            path: "{{ test_front_root_dir }}/bbox"
             state: directory
             owner: "{{ ansible_user }}"
             mode: "0775"
@@ -31,8 +31,8 @@
       - name: Rsync bbox
         become: true
         ansible.posix.synchronize:
-            src: "../front/bbox_openlayers/"
-            dest: "{{ front_root_dir }}/bbox"
+            src: "../test_front/bbox_openlayers/"
+            dest: "{{ test_front_root_dir }}/bbox"
             rsync_opts:
                 - "--exclude=build"
 
@@ -40,12 +40,12 @@
         become: true
         ansible.builtin.template:
             src: templates/backend_hostname_bbox.js.j2
-            dest: "{{ front_root_dir }}/bbox/backend_hostname.js"
+            dest: "{{ test_front_root_dir }}/bbox/backend_hostname.js"
             mode: preserve
             force: true
 
       - name: Build bbox_openlayers
         ansible.builtin.command:
-            chdir: "{{ front_root_dir }}/bbox"
+            chdir: "{{ test_front_root_dir }}/bbox"
             cmd: "npm run build"
         changed_when: true

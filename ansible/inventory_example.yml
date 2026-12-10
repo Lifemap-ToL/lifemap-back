@@ -17,5 +17,5 @@ lifemap:
             postgresql_user: "lm"
             postgresql_password: "CHANGE_ME"
             solr_password: "CHANGE_ME"
-            front_root_dir: "/home/{{ ansible_user }}/www/front"
+            test_front_root_dir: "/home/{{ ansible_user }}/www/test_front"
             discord_webhook_url: "CHANGE_ME"
