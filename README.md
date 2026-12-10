@@ -32,7 +32,7 @@ The backend is composed of several elements:
   docker.
 
 These elements are build and deployed with docker compose, from
-`back/docker-compose.yml`.
+`docker/docker-compose.yml`.
 
 Another element deployed to the backend is the `builder`, a set of Python and
 shell scripts that download and process data to build both the tree data in
