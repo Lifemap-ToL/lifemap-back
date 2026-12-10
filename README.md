@@ -77,7 +77,7 @@ To deploy these frontends:
 ansible-playbook -i ansible/inventory.yml ansible/install_test_front.yml
 ```
 
-It will be accessible at the `/bbox/` url.
+It will be accessible at the `/test_front/` url.
 
 ## Creating / updating lifemap data
 
@@ -102,7 +102,7 @@ automated weekly update each sunday at 2am, you can create a cronjob such as:
   - Solr french taxonomy autocompletion is at `/solr/taxo/suggesthandlerfr`
 - JSON metadata file is at `/static/metadata.json`
 - Vector tiles are at `/vector_tiles/`
-- Optional test vector frontend is at `/bbox/`
+- Optional test vector frontend is at `/test_front/`
 - Data files for `pylifemap` and `lifemapR` are at `/static/data/` or `/data/`
 
 ### Health endpoints

@@ -23,7 +23,7 @@
 
       - name: Create test front directory
         ansible.builtin.file:
-            path: "{{ test_front_root_dir }}/bbox"
+            path: "{{ root_dir }}/www/test_front/"
             state: directory
             owner: "{{ ansible_user }}"
             mode: "0775"
@@ -32,7 +32,7 @@
         become: true
         ansible.posix.synchronize:
             src: "../test_front/bbox_openlayers/"
-            dest: "{{ test_front_root_dir }}/bbox"
+            dest: "{{ root_dir }}/www/test_front/"
             rsync_opts:
                 - "--exclude=build"
 
@@ -46,6 +46,6 @@
 
       - name: Build bbox_openlayers
         ansible.builtin.command:
-            chdir: "{{ test_front_root_dir }}/bbox"
+            chdir: "{{ root_dir }}/www/test_front/"
             cmd: "npm run build"
         changed_when: true
