@@ -32,7 +32,7 @@ The backend is composed of several elements:
   docker.
 
 These elements are build and deployed with docker compose, from
-`back/docker-compose.yml`.
+`docker/docker-compose.yml`.
 
 Another element deployed to the backend is the `builder`, a set of Python and
 shell scripts that download and process data to build both the tree data in
@@ -55,7 +55,7 @@ ansible-playbook -i ansible/inventory.yml ansible/install_system.yml
 4. Install the backend elements with:
 
 ```sh
-ansible-playbook -i ansible/inventory.yml ansible/install_back.yml
+ansible-playbook -i ansible/inventory.yml ansible/install_docker_services.yml
 ```
 
 5. Install the builder with:
@@ -74,10 +74,10 @@ development frontend, the real one is in the
 To deploy these frontends:
 
 ```sh
-ansible-playbook -i ansible/inventory.yml ansible/install_front.yml
+ansible-playbook -i ansible/inventory.yml ansible/install_test_front.yml
 ```
 
-It will be accessible at the `/bbox/` url.
+It will be accessible at the `/test_front/` url.
 
 ## Creating / updating lifemap data
 
@@ -102,7 +102,7 @@ automated weekly update each sunday at 2am, you can create a cronjob such as:
   - Solr french taxonomy autocompletion is at `/solr/taxo/suggesthandlerfr`
 - JSON metadata file is at `/static/metadata.json`
 - Vector tiles are at `/vector_tiles/`
-- Optional test vector frontend is at `/bbox/`
+- Optional test vector frontend is at `/test_front/`
 - Data files for `pylifemap` and `lifemapR` are at `/static/data/` or `/data/`
 
 ### Health endpoints

@@ -1,5 +1,5 @@
 ---
-- name: Base lifemap-back install
+- name: lifemap-back docker services install
   hosts: all
 
   tasks:
@@ -8,37 +8,21 @@
       - name: Create www/static directory
         become: true
         ansible.builtin.file:
-            path: "{{ static_root_dir }}"
+            path: "{{ root_dir }}/www/static"
             state: directory
             owner: "{{ ansible_user }}"
             mode: "0775"
 
-      - name: Create ~/back directory
+      - name: Create ~/docker directory
         ansible.builtin.file:
-            path: "{{ docker_dir }}"
+            path: "{{ root_dir }}/docker"
             state: directory
             owner: "{{ ansible_user }}"
             mode: "0775"
 
       - name: Create results directory
         ansible.builtin.file:
-            path: "{{ build_results_dir }}"
-            state: directory
-            owner: "{{ ansible_user }}"
-            mode: "0755"
-
-      - name: Create bbox data directory
-        become: true
-        ansible.builtin.file:
-            path: "{{ docker_dir }}/bbox/data"
-            state: directory
-            owner: "{{ ansible_user }}"
-            mode: "0755"
-
-      - name: Create solr data directory
-        become: true
-        ansible.builtin.file:
-            path: "{{ docker_dir }}/solr/data"
+            path: "{{ root_dir }}/builder_results"
             state: directory
             owner: "{{ ansible_user }}"
             mode: "0755"
@@ -48,7 +32,7 @@
       - name: Copy env to docker-compose directory
         ansible.builtin.template:
             src: templates/env.j2
-            dest: "{{ docker_dir }}/.env"
+            dest: "{{ root_dir }}/docker/.env"
             mode: "0600"
             force: true
 
@@ -61,21 +45,28 @@
 
       - name: Check if docker-compose.yml already exists
         ansible.builtin.stat:
-            path: "{{ docker_dir }}/docker-compose.yml"
+            path: "{{ root_dir }}/docker/docker-compose.yml"
         register: docker_compose
 
       - name: Stop containers if needed
         become: true
         ansible.builtin.command:
-            chdir: "{{ docker_dir }}"
+            chdir: "{{ root_dir }}/docker"
             cmd: docker compose -f docker-compose.yml down
         changed_when: true
         when: docker_compose.stat.exists
 
       - name: Rsync docker files
         ansible.posix.synchronize:
-            src: "../back/"
-            dest: "{{ docker_dir }}"
+            src: "../docker/"
+            dest: "{{ root_dir }}/docker"
+            rsync_opts:
+                - "--exclude=*.j2"
+
+      - name: Rsync api files
+        ansible.posix.synchronize:
+            src: "../api/"
+            dest: "{{ root_dir }}/docker"
             rsync_opts:
                 - "--exclude=*.j2"
 
@@ -83,7 +74,7 @@
         become: true
         ansible.builtin.template:
             src: templates/caddy/Caddyfile.j2
-            dest: "{{ docker_dir }}/caddy/Caddyfile"
+            dest: "{{ root_dir }}/docker/caddy/Caddyfile"
             mode: preserve
             force: true
 
@@ -91,33 +82,36 @@
         become: true
         ansible.builtin.template:
             src: templates/bbox/bbox.toml.j2
-            dest: "{{ docker_dir }}/bbox/bbox.toml"
+            dest: "{{ root_dir }}/docker/bbox/bbox.toml"
             mode: preserve
             force: true
 
       - name: Build and launch containers
         become: true
         ansible.builtin.command:
-            chdir: "{{ docker_dir }}"
-            cmd: docker compose -f docker-compose.yml up -d --build --pull always
+            chdir: "{{ root_dir }}/docker"
+            cmd:
+                docker compose -f docker-compose.yml up -d --build --pull always
         changed_when: true
 
       - name: Copy solr security.json
         become: true
         ansible.builtin.copy:
-            dest: "{{ docker_dir }}/solr/data/"
+            dest: "{{ root_dir }}/docker/solr/data/"
             src: "assets/solr/security.json"
             force: true
             mode: preserve
 
       - name: Change solr data ownership
         ansible.builtin.command:
-            cmd: docker exec -u root lifemap-solr chown -R solr:solr /var/solr/data/
+            cmd:
+                docker exec -u root lifemap-solr chown -R solr:solr
+                /var/solr/data/
 
       - name: Restart Solr
         become: true
         ansible.builtin.command:
-            chdir: "{{ docker_dir }}"
+            chdir: "{{ root_dir }}/docker"
             cmd: docker compose -f docker-compose.yml restart solr
         changed_when: true
 
@@ -162,39 +156,41 @@
 
       - name: Check if Solr taxo core already exists
         ansible.builtin.stat:
-            path: "{{ docker_dir }}/solr/data/taxo/conf"
+            path: "{{ root_dir }}/docker/solr/data/taxo/conf"
         register: taxo_core
 
       - name: Check if Solr addi core already exists
         ansible.builtin.stat:
-            path: "{{ docker_dir }}/solr/data/addi/conf"
+            path: "{{ root_dir }}/docker/solr/data/addi/conf"
         register: addi_core
 
       - name: Create Solr taxo core
         become: true
         ansible.builtin.command:
-            cmd: docker exec lifemap-solr solr create -c taxo -n data_driven_schema_configs
-        changed_when: true
+            cmd:
+                docker exec lifemap-solr solr create -c taxo -n
+                data_driven_schema_configs
         when: not taxo_core.stat.exists
 
       - name: Create Solr addi core
         become: true
         ansible.builtin.command:
-            cmd: docker exec lifemap-solr solr create -c addi -n data_driven_schema_configs
-        changed_when: true
+            cmd:
+                docker exec lifemap-solr solr create -c addi -n
+                data_driven_schema_configs
         when: not addi_core.stat.exists
 
       - name: Stop Solr
         become: true
         ansible.builtin.command:
-            chdir: "{{ docker_dir }}"
+            chdir: "{{ root_dir }}/docker"
             cmd: docker compose -f docker-compose.yml stop solr
         changed_when: true
 
       - name: Copy schema.xml to Solr taxo core
         become: true
         ansible.builtin.copy:
-            dest: "{{ docker_dir }}/solr/data/taxo/conf"
+            dest: "{{ root_dir }}/docker/solr/data/taxo/conf"
             src: "assets/solr/taxo/schema.xml"
             force: true
             mode: preserve
@@ -202,7 +198,7 @@
       - name: Copy solrconfig.xml to Solr taxo core
         become: true
         ansible.builtin.copy:
-            dest: "{{ docker_dir }}/solr/data/taxo/conf"
+            dest: "{{ root_dir }}/docker/solr/data/taxo/conf"
             src: "assets/solr/taxo/solrconfig.xml"
             force: true
             mode: preserve
@@ -210,6 +206,6 @@
       - name: Start Solr
         become: true
         ansible.builtin.command:
-            chdir: "{{ docker_dir }}"
+            chdir: "{{ root_dir }}/docker"
             cmd: docker compose -f docker-compose.yml start solr
         changed_when: true

@@ -11,9 +11,9 @@ SOLR_CONTAINER=lifemap-solr
 echo "Builder started at `date`"
 
 echo "- RESTARTING CONTAINERS"
-docker compose -f ~/back/docker-compose.yml restart postgis
-docker compose -f ~/back/docker-compose.yml restart bbox
-docker compose -f ~/back/docker-compose.yml restart caddy
+docker compose -f ~/docker/docker-compose.yml restart postgis
+docker compose -f ~/docker/docker-compose.yml restart bbox
+docker compose -f ~/docker/docker-compose.yml restart caddy
 
 echo "- BUILD TREE"
 uv run python tree/Main.py --disable-progress
@@ -26,9 +26,9 @@ cp $BUILD_RESULTS_DIR/metadata.json $WWW_STATIC_DIR/
 
 # Restart containers
 echo "-- Restart containers"
-docker compose -f ~/back/docker-compose.yml restart postgis
-docker compose -f ~/back/docker-compose.yml restart bbox
-docker compose -f ~/back/docker-compose.yml restart caddy
+docker compose -f ~/docker/docker-compose.yml restart postgis
+docker compose -f ~/docker/docker-compose.yml restart bbox
+docker compose -f ~/docker/docker-compose.yml restart caddy
 
 sleep 5
 

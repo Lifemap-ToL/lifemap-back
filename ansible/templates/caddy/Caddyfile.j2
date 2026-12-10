@@ -73,16 +73,16 @@
         file_server
     }
 
-    # --- TEST FRONT ---
-
     handle /data/* {
         redir https://{{ backend_hostname }}/static/{uri}
     }
 
+    # --- TEST FRONT ---
+
     redir /bbox /bbox/
 
-    handle_path /bbox/* {
-        root /front/bbox/dist
+    handle_path /test_front/* {
+        root /test_front/dist
         file_server
     }
 
