@@ -8,14 +8,9 @@ lifemap:
         lifemap-back:
             ansible_host: "{{ backend_ip }}"
             ansible_user: CHANGE_ME
-            builder_dir: "/home/{{ ansible_user }}/builder"
-            build_results_dir: "/home/{{ ansible_user }}/builder_results/"
-            docker_dir: "/home/{{ ansible_user }}/docker"
-            prometheus_dir: "/home/{{ ansible_user }}/prometheus"
-            static_root_dir: "/home/{{ ansible_user }}/www/static"
+            root_dir: "/home/{{ ansible_user }}"
             postgresql_db: "tree"
             postgresql_user: "lm"
             postgresql_password: "CHANGE_ME"
             solr_password: "CHANGE_ME"
-            test_front_root_dir: "/home/{{ ansible_user }}/www/test_front"
             discord_webhook_url: "CHANGE_ME"
