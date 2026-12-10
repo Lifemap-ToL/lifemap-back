@@ -55,7 +55,7 @@ ansible-playbook -i ansible/inventory.yml ansible/install_system.yml
 4. Install the backend elements with:
 
 ```sh
-ansible-playbook -i ansible/inventory.yml ansible/install_back.yml
+ansible-playbook -i ansible/inventory.yml ansible/install_docker_services.yml
 ```
 
 5. Install the builder with:

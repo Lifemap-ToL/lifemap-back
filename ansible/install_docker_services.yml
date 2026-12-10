@@ -1,5 +1,5 @@
 ---
-- name: Base lifemap-back install
+- name: lifemap-back docker services install
   hosts: all
 
   tasks:
@@ -13,7 +13,7 @@
             owner: "{{ ansible_user }}"
             mode: "0775"
 
-      - name: Create ~/back directory
+      - name: Create ~/docker directory
         ansible.builtin.file:
             path: "{{ docker_dir }}"
             state: directory
@@ -74,7 +74,14 @@
 
       - name: Rsync docker files
         ansible.posix.synchronize:
-            src: "../back/"
+            src: "../docker/"
+            dest: "{{ docker_dir }}"
+            rsync_opts:
+                - "--exclude=*.j2"
+
+      - name: Rsync api files
+        ansible.posix.synchronize:
+            src: "../api/"
             dest: "{{ docker_dir }}"
             rsync_opts:
                 - "--exclude=*.j2"
@@ -99,7 +106,8 @@
         become: true
         ansible.builtin.command:
             chdir: "{{ docker_dir }}"
-            cmd: docker compose -f docker-compose.yml up -d --build --pull always
+            cmd:
+                docker compose -f docker-compose.yml up -d --build --pull always
         changed_when: true
 
       - name: Copy solr security.json
@@ -112,7 +120,9 @@
 
       - name: Change solr data ownership
         ansible.builtin.command:
-            cmd: docker exec -u root lifemap-solr chown -R solr:solr /var/solr/data/
+            cmd:
+                docker exec -u root lifemap-solr chown -R solr:solr
+                /var/solr/data/
 
       - name: Restart Solr
         become: true
@@ -173,15 +183,17 @@
       - name: Create Solr taxo core
         become: true
         ansible.builtin.command:
-            cmd: docker exec lifemap-solr solr create -c taxo -n data_driven_schema_configs
-        changed_when: true
+            cmd:
+                docker exec lifemap-solr solr create -c taxo -n
+                data_driven_schema_configs
         when: not taxo_core.stat.exists
 
       - name: Create Solr addi core
         become: true
         ansible.builtin.command:
-            cmd: docker exec lifemap-solr solr create -c addi -n data_driven_schema_configs
-        changed_when: true
+            cmd:
+                docker exec lifemap-solr solr create -c addi -n
+                data_driven_schema_configs
         when: not addi_core.stat.exists
 
       - name: Stop Solr
