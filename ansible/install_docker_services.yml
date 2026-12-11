@@ -20,13 +20,6 @@
             owner: "{{ ansible_user }}"
             mode: "0775"
 
-      - name: Create api directory
-        ansible.builtin.file:
-            path: "{{ docker_dir }}/api"
-            state: directory
-            owner: "{{ ansible_user }}"
-            mode: "0775"
-
       - name: Create results directory
         ansible.builtin.file:
             path: "{{ root_dir }}/builder_results"
@@ -57,16 +50,16 @@
 
       - name: Rsync docker files
         ansible.posix.synchronize:
-            src: "../back/"
-            dest: "{{ docker_dir }}"
+            src: "../docker/"
+            dest: "{{ root_dir }}/docker"
             rsync_opts:
                 - "--exclude=*.j2"
                 - "--exclude=.venv"
 
       - name: Rsync api files
         ansible.posix.synchronize:
-            src: "../api/"
-            dest: "{{ root_dir }}/docker"
+            src: "../api"
+            dest: "{{ root_dir }}"
             rsync_opts:
                 - "--exclude=*.j2"
                 - "--exclude=.venv"
@@ -74,7 +67,7 @@
       - name: Build containers
         become: true
         ansible.builtin.command:
-            chdir: "{{ docker_dir }}"
+            chdir: "{{ root_dir }}/docker"
             cmd: docker compose -f docker-compose.yml build --pull
         changed_when: true
 
@@ -105,7 +98,7 @@
       - name: Start containers
         become: true
         ansible.builtin.command:
-            chdir: "{{ docker_dir }}"
+            chdir: "{{ root_dir }}/docker"
             cmd: docker compose -f docker-compose.yml up -d --pull always
         changed_when: true
 
