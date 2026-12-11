@@ -5,10 +5,10 @@ description = "Add your description here"
 requires-python = ">=3.14"
 authors = [{ name = "Julien Barnier", email = "julien.barnier@cnrs.fr" }]
 dependencies = [
-  "fastapi[standard]>=0.143.2",
-  "httpx2>=2.14.0",
-  "msgspec>=0.22.0",
-  "pydantic-settings>=2.16.0",
+  "fastapi[standard]>=0.167.0",
+  "httpx2>=2.18.0",
+  "msgspec>=0.23.0",
+  "pydantic-settings>=2.16.4",
 ]
 
 [dependency-groups]
